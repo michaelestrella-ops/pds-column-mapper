@@ -5,229 +5,349 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PDS Column Mapper - WITSML Data Parser</title>
     <style>
+        :root {
+            --bg-app: #0b0f14;
+            --bg-elevated: #121820;
+            --bg-surface: #161d27;
+            --bg-muted: #1c2533;
+            --border: #2a3544;
+            --border-subtle: #1e2836;
+            --text: #e8edf4;
+            --text-muted: #8b9aad;
+            --accent: #00b8a9;
+            --accent-hover: #00d4c3;
+            --accent-dim: rgba(0, 184, 169, 0.12);
+            --accent-glow: rgba(0, 184, 169, 0.35);
+            --danger-bg: rgba(248, 81, 73, 0.12);
+            --danger-text: #ff8b84;
+            --danger-border: rgba(248, 81, 73, 0.35);
+            --ok-bg: rgba(63, 185, 80, 0.12);
+            --ok-text: #7ee787;
+            --ok-border: rgba(63, 185, 80, 0.35);
+            --radius: 8px;
+            --radius-lg: 10px;
+            --font-ui: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        html {
+            color-scheme: dark;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: var(--font-ui);
+            background: var(--bg-app);
+            background-image:
+                radial-gradient(ellipse 120% 80% at 50% -20%, rgba(0, 184, 169, 0.08), transparent 50%),
+                radial-gradient(ellipse 80% 50% at 100% 50%, rgba(30, 60, 90, 0.15), transparent);
             min-height: 100vh;
             padding: 20px;
+            color: var(--text);
         }
 
         .container {
             max-width: 1400px;
             margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            background: var(--bg-elevated);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
             overflow: hidden;
         }
 
         .header {
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            color: white;
-            padding: 30px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            padding: 28px 32px;
             text-align: center;
+            position: relative;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 2px;
+            opacity: 0.85;
         }
 
         .header h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-            font-weight: 300;
+            font-size: 1.75rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
         }
 
         .header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 400;
         }
 
         .controls {
-            padding: 25px;
-            background: #f8f9fa;
-            border-bottom: 1px solid #e9ecef;
+            padding: 22px 24px;
+            background: var(--bg-muted);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .file-input-container {
             display: flex;
-            gap: 15px;
-            align-items: center;
-            margin-bottom: 20px;
+            gap: 14px;
+            align-items: stretch;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
         }
 
         .file-input {
             flex: 1;
-            padding: 12px;
-            border: 2px dashed #007bff;
-            border-radius: 8px;
-            background: #f8f9ff;
+            min-width: 200px;
+            padding: 14px 16px;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+            background: var(--bg-surface);
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
 
         .file-input:hover {
-            border-color: #0056b3;
-            background: #e7f3ff;
+            border-color: var(--accent);
+            background: var(--accent-dim);
         }
 
         .file-input input[type="file"] {
             width: 100%;
-            padding: 10px;
+            padding: 6px 0;
             border: none;
             background: transparent;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .file-input input[type="file"]::file-selector-button {
+            margin-right: 12px;
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg-muted);
+            color: var(--text);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .file-input input[type="file"]::file-selector-button:hover {
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
         .parse-btn {
-            padding: 12px 30px;
-            background: linear-gradient(135deg, #007bff, #0056b3);
-            color: white;
+            padding: 12px 28px;
+            background: var(--accent);
+            color: #061018;
             border: none;
-            border-radius: 8px;
+            border-radius: var(--radius);
             cursor: pointer;
-            font-size: 1rem;
+            font-size: 0.95rem;
             font-weight: 600;
-            transition: all 0.3s ease;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+            align-self: center;
         }
 
-        .parse-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,123,255,0.4);
+        .parse-btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+            box-shadow: 0 0 0 1px var(--accent), 0 8px 24px var(--accent-glow);
         }
 
         .parse-btn:disabled {
-            background: #6c757d;
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
             cursor: not-allowed;
-            transform: none;
+            box-shadow: none;
         }
 
         .search-filters {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+            gap: 12px;
+            margin-top: 4px;
         }
 
         .search-box {
-            padding: 10px 15px;
-            border: 1px solid #ddd;
-            border-radius: 6px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
             font-size: 0.9rem;
+            background: var(--bg-surface);
+            color: var(--text);
+        }
+
+        .search-box::placeholder {
+            color: var(--text-muted);
         }
 
         .search-box:focus {
             outline: none;
-            border-color: #007bff;
-            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-dim);
+        }
+
+        .well-info {
+            padding: 20px 24px;
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            color: var(--text);
+            text-align: center;
+            margin-bottom: 0;
+        }
+
+        .well-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+
+        .well-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
         }
 
         .stats {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            padding: 25px;
-            background: #f8f9fa;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 14px;
+            padding: 20px 24px;
+            background: var(--bg-muted);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .stat-card {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
+            background: var(--bg-surface);
+            padding: 20px 18px;
+            border-radius: var(--radius);
             text-align: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
         }
 
         .stat-number {
-            font-size: 2rem;
-            font-weight: bold;
-            color: #007bff;
-            margin-bottom: 5px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 6px;
+            word-break: break-all;
+            line-height: 1.25;
+            max-height: 3.75em;
+            overflow: hidden;
         }
 
         .stat-label {
-            color: #6c757d;
-            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
 
         .data-container {
-            padding: 25px;
+            padding: 22px 24px 28px;
+            background: var(--bg-elevated);
         }
 
         .table-container {
             overflow-x: auto;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
         }
 
         .data-table {
             width: 100%;
             border-collapse: collapse;
-            background: white;
+            background: var(--bg-surface);
         }
 
         .data-table th {
-            background: linear-gradient(135deg, #495057, #6c757d);
-            color: white;
-            padding: 15px 12px;
+            background: var(--bg-muted);
+            padding: 12px 14px;
             text-align: left;
             font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
             z-index: 10;
         }
 
-        .data-table th:first-child {
-            border-top-left-radius: 10px;
-        }
-
-        .data-table th:last-child {
-            border-top-right-radius: 10px;
-        }
-
         .data-table td {
-            padding: 12px;
-            border-bottom: 1px solid #e9ecef;
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.9rem;
         }
 
-        .data-table tr:hover {
-            background: #f8f9ff;
+        .data-table tbody tr:hover {
+            background: var(--accent-dim);
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
         }
 
         .mnemonic {
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            color: #495057;
-            background: #e9ecef;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            color: var(--text);
+            background: var(--bg-muted);
             padding: 4px 8px;
             border-radius: 4px;
+            border: 1px solid var(--border);
         }
 
         .unit {
             font-weight: 600;
-            color: #6f42c1;
+            color: var(--accent-hover);
         }
 
         .description {
-            color: #495057;
-            line-height: 1.4;
+            color: var(--text-muted);
+            line-height: 1.45;
         }
 
         .loading {
             text-align: center;
-            padding: 40px;
-            color: #6c757d;
+            padding: 40px 24px;
+            color: var(--text-muted);
+            background: var(--bg-elevated);
         }
 
         .spinner {
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #007bff;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
             border-radius: 50%;
             width: 40px;
             height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
+            animation: spin 0.85s linear infinite;
+            margin: 0 auto 16px;
         }
 
         @keyframes spin {
@@ -236,78 +356,71 @@
         }
 
         .error {
-            background: #f8d7da;
-            color: #721c24;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 20px 0;
-            border: 1px solid #f5c6cb;
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            margin: 0 24px 20px;
+            border: 1px solid var(--danger-border);
         }
 
         .success {
-            background: #d4edda;
-            color: #155724;
-            padding: 15px;
-            border-radius: 8px;
-            margin: 20px 0;
-            border: 1px solid #c3e6cb;
+            background: var(--ok-bg);
+            color: var(--ok-text);
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            margin: 0 24px 20px;
+            border: 1px solid var(--ok-border);
         }
 
         .export-buttons {
             display: flex;
-            gap: 15px;
-            margin-top: 20px;
+            gap: 12px;
+            margin-bottom: 18px;
             flex-wrap: wrap;
         }
 
         .export-btn {
-            padding: 10px 20px;
-            background: linear-gradient(135deg, #28a745, #20c997);
-            color: white;
-            border: none;
-            border-radius: 6px;
+            padding: 10px 18px;
+            background: var(--bg-muted);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
             cursor: pointer;
-            font-size: 0.9rem;
+            font-size: 0.875rem;
             font-weight: 600;
-            transition: all 0.3s ease;
+            transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
         }
 
         .export-btn:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 3px 10px rgba(40,167,69,0.3);
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-dim);
         }
 
         .export-btn.csv {
-            background: linear-gradient(135deg, #17a2b8, #138496);
-        }
-
-        .export-btn.csv:hover {
-            box-shadow: 0 3px 10px rgba(23,162,184,0.3);
+            border-color: var(--border);
         }
 
         .export-btn.json {
-            background: linear-gradient(135deg, #6f42c1, #5a2d91);
-        }
-
-        .export-btn.json:hover {
-            box-shadow: 0 3px 10px rgba(111,66,193,0.3);
+            border-color: var(--border);
         }
 
         @media (max-width: 768px) {
             .header h1 {
-                font-size: 2rem;
+                font-size: 1.45rem;
             }
-            
+
             .search-filters {
                 grid-template-columns: 1fr;
             }
-            
+
             .stats {
                 grid-template-columns: 1fr;
             }
-            
+
             .export-buttons {
-                justify-content: center;
+                justify-content: flex-start;
             }
         }
     </style>
@@ -322,7 +435,7 @@
         <div class="controls">
             <div class="file-input-container">
                 <div class="file-input">
-                    <input type="file" id="fileInput" accept=".txt,.xml" />
+                    <input type="file" id="fileInput" accept=".txt,.xml,.witsml" />
                 </div>
                 <button class="parse-btn" id="parseBtn" disabled>Parse File</button>
             </div>
@@ -334,22 +447,23 @@
             </div>
         </div>
 
+        <div class="well-info" id="wellInfo" style="display: none;">
+            <div class="well-name" id="wellName"></div>
+            <div class="well-label">Well Name</div>
+        </div>
+
         <div id="stats" class="stats" style="display: none;">
             <div class="stat-card">
                 <div class="stat-number" id="totalCurves">0</div>
                 <div class="stat-label">Total Curves</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" id="uniqueUnits">0</div>
-                <div class="stat-label">Unique Units</div>
-            </div>
-            <div class="stat-card">
                 <div class="stat-number" id="filteredCurves">0</div>
                 <div class="stat-label">Filtered Results</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" id="dataPoints">0</div>
-                <div class="stat-label">Data Points</div>
+                <div class="stat-number" id="uidWith1s">-</div>
+                <div class="stat-label">UID with _1s</div>
             </div>
         </div>
 
@@ -364,10 +478,8 @@
                     <thead>
                         <tr>
                             <th>Mnemonic</th>
-                            <th>Unit</th>
                             <th>Curve Description</th>
-                            <th>Column Index</th>
-                            <th>Data Type</th>
+                            <th>Unit</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody">
@@ -390,6 +502,7 @@
             constructor() {
                 this.curves = [];
                 this.filteredCurves = [];
+                this.uidWith1s = null;
                 this.initializeEventListeners();
             }
 
@@ -453,6 +566,29 @@
                 // Simple XML parsing for WITSML data
                 this.curves = [];
                 
+                // Debug: Log the first 500 characters of the file
+                console.log('File content preview:', xmlText.substring(0, 500));
+                
+                // Extract well name
+                const wellNameMatch = xmlText.match(/<nameWell>([^<]*)<\/nameWell>/);
+                const wellName = wellNameMatch ? wellNameMatch[1].trim() : null;
+                
+                // Display well name if found
+                if (wellName) {
+                    document.getElementById('wellName').textContent = wellName;
+                    document.getElementById('wellInfo').style.display = 'block';
+                } else {
+                    document.getElementById('wellInfo').style.display = 'none';
+                }
+                
+                // Extract UID with _1s - Debug version
+                const uidWith1sMatch = xmlText.match(/uid="([^"]*_1s[^"]*)"/);
+                this.uidWith1s = uidWith1sMatch ? uidWith1sMatch[1].trim() : null;
+                
+                // Debug: Log UID search results
+                console.log('UID search result:', this.uidWith1s);
+                console.log('All UIDs found:', xmlText.match(/uid="([^"]*)"/g));
+                
                 // Extract logCurveInfo sections
                 const logCurveInfoRegex = /<logCurveInfo[^>]*>([\s\S]*?)<\/logCurveInfo>/g;
                 let match;
@@ -463,26 +599,18 @@
                     const mnemonic = this.extractTagValue(curveInfo, 'mnemonic');
                     const unit = this.extractTagValue(curveInfo, 'unit');
                     const curveDescription = this.extractTagValue(curveInfo, 'curveDescription');
-                    const columnIndex = this.extractTagValue(curveInfo, 'columnIndex');
-                    const typeLogData = this.extractTagValue(curveInfo, 'typeLogData');
                     
                     if (mnemonic) {
                         this.curves.push({
                             mnemonic,
                             unit: unit || 'N/A',
-                            curveDescription: curveDescription || 'No description',
-                            columnIndex: columnIndex || 'N/A',
-                            typeLogData: typeLogData || 'N/A'
+                            curveDescription: curveDescription || 'No description'
                         });
                     }
                 }
 
-                // Extract data row count if available
-                const dataRowCountMatch = xmlText.match(/<dataRowCount>(\d+)<\/dataRowCount>/);
-                const dataRowCount = dataRowCountMatch ? parseInt(dataRowCountMatch[1]) : 0;
-
                 this.filteredCurves = [...this.curves];
-                this.updateStats(dataRowCount);
+                this.updateStats();
                 this.displayData();
             }
 
@@ -507,13 +635,18 @@
                 this.displayData();
             }
 
-            updateStats(dataRowCount = 0) {
-                const uniqueUnits = new Set(this.curves.map(c => c.unit)).size;
-                
+            updateStats() {
                 document.getElementById('totalCurves').textContent = this.curves.length;
-                document.getElementById('uniqueUnits').textContent = uniqueUnits;
                 document.getElementById('filteredCurves').textContent = this.filteredCurves.length;
-                document.getElementById('dataPoints').textContent = dataRowCount.toLocaleString();
+                
+                // Display UID with _1s
+                if (this.uidWith1s) {
+                    const displayUid1s = this.uidWith1s.length > 35 ? this.uidWith1s.substring(0, 35) + '...' : this.uidWith1s;
+                    document.getElementById('uidWith1s').textContent = displayUid1s;
+                    document.getElementById('uidWith1s').title = this.uidWith1s; // Full UID on hover
+                } else {
+                    document.getElementById('uidWith1s').textContent = 'Not found - Check console for debug info';
+                }
                 
                 document.getElementById('stats').style.display = 'grid';
             }
@@ -526,10 +659,8 @@
                     const row = document.createElement('tr');
                     row.innerHTML = `
                         <td><span class="mnemonic">${curve.mnemonic}</span></td>
-                        <td><span class="unit">${curve.unit}</span></td>
                         <td class="description">${curve.curveDescription}</td>
-                        <td>${curve.columnIndex}</td>
-                        <td>${curve.typeLogData}</td>
+                        <td><span class="unit">${curve.unit}</span></td>
                     `;
                     tableBody.appendChild(row);
                 });
@@ -538,23 +669,38 @@
             }
 
             exportToCSV() {
-                const headers = ['Mnemonic', 'Unit', 'Curve Description', 'Column Index', 'Data Type'];
+                const headers = ['Mnemonic', 'Curve Description', 'Unit'];
                 const csvContent = [
                     headers.join(','),
                     ...this.filteredCurves.map(curve => [
-                        `"${curve.mnemonic}"`,
-                        `"${curve.unit}"`,
+                        `"${curve.mnemonic.toLowerCase()}"`,
                         `"${curve.curveDescription}"`,
-                        `"${curve.columnIndex}"`,
-                        `"${curve.typeLogData}"`
+                        `"${curve.unit}"`
                     ].join(','))
                 ].join('\n');
 
-                this.downloadFile(csvContent, 'witsml_curves.csv', 'text/csv');
+                // Get well name for default filename
+                const wellName = document.getElementById('wellName').textContent;
+                const defaultFilename = wellName ? `${wellName}_curves.csv` : 'witsml_curves.csv';
+                
+                // Prompt user for filename with well name as default
+                const filename = prompt('Enter filename for CSV export:', defaultFilename);
+                
+                // Only download if user didn't cancel and provided a filename
+                if (filename && filename.trim()) {
+                    // Ensure filename has .csv extension
+                    const finalFilename = filename.trim().endsWith('.csv') ? filename.trim() : filename.trim() + '.csv';
+                    this.downloadFile(csvContent, finalFilename, 'text/csv');
+                }
             }
 
             exportToJSON() {
-                const jsonContent = JSON.stringify(this.filteredCurves, null, 2);
+                // Create a copy of the curves with lowercase mnemonics for export
+                const exportCurves = this.filteredCurves.map(curve => ({
+                    ...curve,
+                    mnemonic: curve.mnemonic.toLowerCase()
+                }));
+                const jsonContent = JSON.stringify(exportCurves, null, 2);
                 this.downloadFile(jsonContent, 'witsml_curves.json', 'application/json');
             }
 
@@ -606,5 +752,4 @@
     </script>
 </body>
 </html>
-
 
